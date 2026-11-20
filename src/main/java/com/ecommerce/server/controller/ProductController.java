@@ -1,5 +1,6 @@
 package com.ecommerce.server.controller;
 
+import com.ecommerce.server.dto.product.BrandLinkRequest;
 import com.ecommerce.server.dto.product.CategoryLinkRequest;
 import com.ecommerce.server.dto.product.ProductRequest;
 import com.ecommerce.server.dto.product.ProductResponse;
@@ -101,6 +102,19 @@ public class ProductController {
     @DeleteMapping("/{id}/category")
     public ProductResponse unlinkCategory(@PathVariable Long id) {
         return productService.unlinkCategory(id);
+    }
+
+    @PutMapping("/{id}/brand")
+    public ProductResponse linkBrand(
+            @PathVariable Long id,
+            @Valid @RequestBody BrandLinkRequest request
+    ) {
+        return productService.linkBrand(id, request.brandId());
+    }
+
+    @DeleteMapping("/{id}/brand")
+    public ProductResponse unlinkBrand(@PathVariable Long id) {
+        return productService.unlinkBrand(id);
     }
 
     @DeleteMapping("/{id}")

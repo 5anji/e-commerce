@@ -5,8 +5,10 @@ import com.ecommerce.server.dto.product.ProductRequest;
 import com.ecommerce.server.dto.product.ProductResponse;
 import com.ecommerce.server.dto.product.ProductSearchRequest;
 import com.ecommerce.server.dto.product.ProductUpdateRequest;
+import com.ecommerce.server.entity.Brand;
 import com.ecommerce.server.entity.Category;
 import com.ecommerce.server.entity.Product;
+import com.ecommerce.server.repository.BrandRepository;
 import com.ecommerce.server.repository.CategoryRepository;
 import com.ecommerce.server.repository.ProductRepository;
 
@@ -26,13 +28,16 @@ import java.util.List;
 public class ProductService {
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
+    private final BrandRepository brandRepository;
 
     public ProductService(
             ProductRepository productRepository,
-            CategoryRepository categoryRepository
+            CategoryRepository categoryRepository,
+            BrandRepository brandRepository
     ) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.brandRepository = brandRepository;
     }
 
     public List<ProductResponse> findAll() {
@@ -101,6 +106,11 @@ public class ProductService {
                         root.get("category").get("id"), request.categoryId()));
             }
 
+            if (request.brandId() != null) {
+                predicates.add(criteriaBuilder.equal(
+                        root.get("brand").get("id"), request.brandId()));
+            }
+
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };
 
@@ -132,12 +142,23 @@ public class ProductService {
                     ));
         }
 
+        Brand brand = null;
+        if (request.brandId() != null) {
+            brand = brandRepository
+                    .findById(request.brandId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Brand not found"
+                    ));
+        }
+
         Product product = new Product(
                 name,
                 request.description(),
                 request.price(),
                 request.stock() == null ? 0 : request.stock(),
-                category
+                category,
+                brand
         );
 
         return toResponse(productRepository.save(product));
@@ -195,6 +216,17 @@ public class ProductService {
             product.setCategory(category);
         }
 
+        if (request.brandId() != null) {
+            Brand brand = brandRepository
+                    .findById(request.brandId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND,
+                            "Brand not found"
+                    ));
+
+            product.setBrand(brand);
+        }
+
         return toResponse(productRepository.save(product));
     }
 
@@ -234,6 +266,41 @@ public class ProductService {
     }
 
     @Transactional
+    public ProductResponse linkBrand(Long productId, Long brandId) {
+        Product product = productRepository
+                .findById(productId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Product not found"
+                ));
+
+        Brand brand = brandRepository
+                .findById(brandId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Brand not found"
+                ));
+
+        product.setBrand(brand);
+
+        return toResponse(productRepository.save(product));
+    }
+
+    @Transactional
+    public ProductResponse unlinkBrand(Long productId) {
+        Product product = productRepository
+                .findById(productId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Product not found"
+                ));
+
+        product.setBrand(null);
+
+        return toResponse(productRepository.save(product));
+    }
+
+    @Transactional
     public void delete(Long id) {
         if (!productRepository.existsById(id)) {
             throw new ResponseStatusException(
@@ -248,6 +315,8 @@ public class ProductService {
     private ProductResponse toResponse(Product product) {
         Long categoryId = product.getCategory() == null ? null : product.getCategory().getId();
         String categoryName = product.getCategory() == null ? null : product.getCategory().getName();
+        Long brandId = product.getBrand() == null ? null : product.getBrand().getId();
+        String brandName = product.getBrand() == null ? null : product.getBrand().getName();
 
         return new ProductResponse(
                 product.getId(),
@@ -257,6 +326,8 @@ public class ProductService {
                 product.getStock(),
                 categoryId,
                 categoryName,
+                brandId,
+                brandName,
                 product.getCreatedAt()
         );
     }

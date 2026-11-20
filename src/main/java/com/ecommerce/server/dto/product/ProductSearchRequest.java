@@ -25,5 +25,7 @@ public record ProductSearchRequest(
         @Min(value = 0, message = "maxStock must be zero or greater")
         Integer maxStock,
 
-        Long categoryId
+        Long categoryId,
+
+        Long brandId
 ) {}

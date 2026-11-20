@@ -10,4 +10,6 @@ public interface ProductRepository extends JpaRepository<Product, Long>, JpaSpec
     boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
 
     boolean existsByCategoryId(Long categoryId);
+
+    boolean existsByBrandId(Long brandId);
 }

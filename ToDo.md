@@ -1,7 +1,6 @@
 # To-Do List for API
 
 - For `api/products/search` add Redis cache
-- Integrate *brand* on need
 - Sorting in search (ASC/DESC)
 - Split in `api/products/search` logic of filtering and sorting
 
