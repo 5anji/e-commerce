@@ -65,22 +65,11 @@ public class ProductController {
 
         return productSearchCache.get(path, request)
                 .orElseGet(() -> {
-                    // TODO: remove this dummy delay used to verify cache behaviour.
-                    sleepForCacheMissTest();
                     List<ProductResponse> products = productService.search(request);
                     productSearchCache.put(path, request, products);
 
                     return products;
                 });
-    }
-
-    private void sleepForCacheMissTest() {
-        try {
-            Thread.sleep(2000);
-        } catch (InterruptedException ex) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Interrupted during simulated slow request", ex);
-        }
     }
 
     @PatchMapping("/{id}")
