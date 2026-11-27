@@ -14,7 +14,7 @@ Development in progress.
 ## Requirements
 
 - JDK 17 or newer
-- Docker (for the local PostgreSQL instance) or an existing PostgreSQL 14+ server
+- Docker (for the local PostgreSQL and Redis containers) or existing PostgreSQL 14+ and Redis servers
 
 ## Database
 
@@ -43,11 +43,47 @@ DB_PASSWORD=postgres
 ```
 
 The schema is created and updated by Hibernate (`spring.jpa.hibernate.ddl-auto=update`).
-To start from a clean database, remove the container volume:
+To start from a clean database, remove the container volumes:
 
 ```bash
 docker compose down -v
 ```
+
+## Cache
+
+Redis is used as an optional cache for the product search endpoint. The default
+configuration points at the container published on the host:
+
+| Setting  | Default     |
+| -------- | ----------- |
+| Host     | `localhost` |
+| Port     | `6379`      |
+| Password | _(none)_    |
+
+Start the Redis container with Docker Compose:
+
+```bash
+docker compose up -d redis
+```
+
+Or start both containers together:
+
+```bash
+docker compose up -d
+```
+
+The container enables keyspace notifications (needed to log cache expirations)
+and stores data in the `redis-data` volume. To use a different Redis server,
+override the connection settings with environment variables:
+
+```bash
+REDIS_HOST=localhost
+REDIS_PORT=6379
+REDIS_PASSWORD=
+```
+
+The app keeps working without Redis; cache reads and writes are skipped and a
+warning is logged.
 
 ## Running
 
@@ -63,9 +99,6 @@ On Windows:
 
 The API is available at `http://localhost:8080`. The OpenAPI description is in
 [`openapi.yaml`](openapi.yaml).
-
-Redis is expected at `localhost:6379` for the product search cache. The app keeps
-working without it; cache reads and writes are skipped and a warning is logged.
 
 ## Tests
 
