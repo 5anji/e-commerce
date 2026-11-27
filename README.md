@@ -14,7 +14,45 @@ Development in progress.
 ## Requirements
 
 - JDK 17 or newer
-- Docker (for the local PostgreSQL and Redis containers) or existing PostgreSQL 14+ and Redis servers
+- Docker (to run the app, PostgreSQL, and Redis containers) or existing PostgreSQL 14+ and Redis servers
+
+## Run everything with Docker Compose
+
+Build the Spring Boot image and start it together with PostgreSQL and Redis:
+
+```bash
+docker compose up --build
+```
+
+The API is available at `http://localhost:8080`. If that host port is taken, set
+`APP_PORT` or add it to a `.env` file:
+
+```bash
+APP_PORT=8081 docker compose up --build
+```
+
+In PowerShell:
+
+```powershell
+$env:APP_PORT = '8081'
+docker compose up --build
+```
+
+To run in the background:
+
+```bash
+docker compose up -d --build
+```
+
+The app waits for Postgres and Redis to become healthy before starting. It uses
+the Compose service names (`postgres` and `redis`) for networking; the `DB_*` and
+`REDIS_*` environment variables in `compose.yaml` can be changed if needed.
+
+To stop everything and remove the database/cache volumes:
+
+```bash
+docker compose down -v
+```
 
 ## Database
 
@@ -85,7 +123,10 @@ REDIS_PASSWORD=
 The app keeps working without Redis; cache reads and writes are skipped and a
 warning is logged.
 
-## Running
+## Running locally
+
+With PostgreSQL and Redis running (for example via `docker compose up -d postgres redis`),
+start the app directly from Maven:
 
 ```bash
 ./mvnw spring-boot:run
