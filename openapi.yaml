@@ -910,3 +910,10 @@ components:
         message:
           type: string
           example: Product not found
+        fieldErrors:
+          type: object
+          description: Field-level validation messages; present on 400 responses caused by an invalid request body.
+          additionalProperties:
+            type: string
+          example:
+            email: Invalid email

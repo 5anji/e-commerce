@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Compact console format for test runs: no PID marker blocks, shorter logger names. -->
+    <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d{HH:mm:ss.SSS} %-5level %logger{36} - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <!-- Hibernate warns about not-yet-existing unique constraints on every fresh schema. -->
+    <logger name="org.hibernate.orm.jdbc.warn" level="ERROR"/>
+
+    <!-- The Testcontainers context test is skipped inside the Compose test container. -->
+    <logger name="org.testcontainers" level="OFF"/>
+
+    <!-- Spring Security prints a generated development password on every context start. -->
+    <logger name="org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration"
+            level="ERROR"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLE"/>
+    </root>
+</configuration>

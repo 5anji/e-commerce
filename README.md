@@ -143,10 +143,55 @@ The API is available at `http://localhost:8080`. The OpenAPI description is in
 
 ## Tests
 
+Unit tests:
+
 ```bash
 ./mvnw test
 ```
 
-The Spring context test starts a disposable PostgreSQL container with Testcontainers,
-so Docker must be running. If Docker is not available, that test is skipped and the
-unit tests still run.
+The HTTP API tests (`src/test/java/com/ecommerce/server/api`) boot the application
+on a random port with the `test` profile and drive it over real HTTP, asserting
+status codes and response bodies. They cover:
+
+- registration and login (success, validation errors, duplicates, bad credentials)
+- protected endpoints and JWT handling (missing, malformed, stale tokens)
+- brand and category CRUD, including duplicate and "still linked" conflicts
+- product CRUD, including category/brand linking and validation errors
+- `POST /api/products/search` filters (category, brand, price, stock, combined), invalid ranges and caching behaviour
+
+They run against a dedicated `ecommerce_test` database (configured in
+`src/test/resources/application-test.properties`), so development data is never
+touched. Create that database once if you run the tests against the Compose
+PostgreSQL:
+
+```bash
+docker compose exec postgres psql -U postgres -c "CREATE DATABASE ecommerce_test"
+```
+
+Then run:
+
+```bash
+./mvnw test
+```
+
+### Run the tests in Docker Compose
+
+The `tests` Compose service builds a Maven image and runs the whole suite against
+disposable `postgres-test` and `redis-test` containers. It is only part of the
+`test` profile, so `docker compose up` never starts it:
+
+```bash
+docker compose --profile test run --rm --build tests
+```
+
+The command exits with the Maven result code (0 when every test passes), which
+makes it usable in CI. The two helper containers stay up between runs; stop them
+when you are done:
+
+```bash
+docker compose --profile test down --remove-orphans
+```
+
+The existing context test (`ServerApplicationTests`) still uses Testcontainers.
+Inside the `tests` container there is no Docker socket, so it is reported as
+skipped there; locally it runs (and needs Docker).

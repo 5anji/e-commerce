@@ -12,3 +12,4 @@ LATER:
 - Load balancer and API duplicate
 - ~~docker-compose~~
 - Grafana logs
+- ~~API Tests~~

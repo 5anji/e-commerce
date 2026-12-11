@@ -48,6 +48,51 @@ services:
       timeout: 5s
       retries: 10
 
+  # --- Test stack -------------------------------------------------------
+  # Only started on demand, e.g.:
+  #   docker compose --profile test run --rm --build tests
+  tests:
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: Dockerfile.test
+    environment:
+      TEST_DB_URL: jdbc:postgresql://postgres-test:5432/ecommerce_test
+      TEST_DB_USERNAME: postgres
+      TEST_DB_PASSWORD: postgres
+      REDIS_HOST: redis-test
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ""
+    depends_on:
+      postgres-test:
+        condition: service_healthy
+      redis-test:
+        condition: service_healthy
+    restart: "no"
+
+  postgres-test:
+    profiles: ["test"]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ecommerce_test
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ecommerce_test"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis-test:
+    profiles: ["test"]
+    image: redis:7-alpine
+    command: ["redis-server", "--notify-keyspace-events", "Ex"]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
 volumes:
   postgres-data:
   redis-data:

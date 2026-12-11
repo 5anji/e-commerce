@@ -1,0 +1,12 @@
+FROM maven:3.9-eclipse-temurin-17
+
+WORKDIR /workspace
+
+# Resolve dependencies in their own layer so code-only changes rebuild fast.
+COPY pom.xml ./
+RUN mvn -B -ntp dependency:go-offline
+
+COPY src ./src
+
+# Runs the whole suite; HTTP reports land in /workspace/target/surefire-reports.
+CMD ["mvn", "-B", "-ntp", "test"]
