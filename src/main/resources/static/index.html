@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>E-commerce API</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --surface: #f6f7f9;
+    --text: #1b1b1b;
+    --muted: #5b616e;
+    --border: #c9cdd4;
+    --accent: #0b57d0;
+    --on-accent: #ffffff;
+    --focus: #0b57d0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    line-height: 1.5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121316;
+      --surface: #1c1e22;
+      --text: #f1f3f4;
+      --muted: #b6bcc7;
+      --border: #3c414a;
+      --accent: #8ab4f8;
+      --on-accent: #111318;
+      --focus: #8ab4f8;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 2rem;
+    background: var(--bg);
+    color: var(--text);
+  }
+  h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+  h2 { font-size: 1.1rem; margin: 0 0 .75rem; }
+  p { margin: .5rem 0; }
+  .page-header { margin-bottom: 1rem; }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+  }
+  .field { display: grid; gap: .25rem; margin-bottom: .75rem; }
+  label, legend { font-weight: 600; }
+  input, select {
+    width: 100%;
+    padding: .55rem .65rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+  .auth-grid, .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: .75rem;
+  }
+  .auth-grid .field, .fields .field { margin-bottom: 0; }
+  .fields-wrap { border: 0; margin: 0 0 .75rem; padding: 0; }
+  .fields-wrap legend { margin-bottom: .5rem; }
+  .button-row { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .75rem; }
+  button {
+    font: inherit;
+    font-weight: 600;
+    padding: .55rem .9rem;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--on-accent);
+    cursor: pointer;
+  }
+  button.secondary { background: transparent; color: var(--text); border-color: var(--border); }
+  button:disabled { opacity: .6; cursor: not-allowed; }
+  button:hover:not(:disabled) { filter: brightness(1.05); }
+  .endpoint {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .5rem;
+    margin: .75rem 0;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+  .method {
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: .15rem .4rem;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--bg);
+  }
+  .hint, .muted, .status { color: var(--muted); font-size: .9rem; }
+  .status { margin-bottom: 0; }
+  pre {
+    margin: 0;
+    padding: .9rem;
+    min-height: 4rem;
+    max-height: 28rem;
+    overflow: auto;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: .9rem;
+  }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  .skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    padding: .5rem .75rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    border-radius: 0 0 6px 0;
+  }
+  .skip-link:focus { left: 0; z-index: 1; }
+  footer { margin-top: 1rem; }
+  @media (max-width: 480px) { .card { padding: .9rem; } }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="page-header">
+  <h1>E-commerce</h1>
+  <p class="muted">A small page for trying every endpoint in the API.</p>
+</header>
+
+<main id="main" tabindex="-1">
+  <section class="card" aria-labelledby="account-heading">
+    <h2 id="account-heading">Account</h2>
+    <form id="auth-form">
+      <div class="auth-grid">
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" autocomplete="email"
+                 placeholder="you@example.com" spellcheck="false" autocapitalize="none" required>
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="current-password"
+                 placeholder="At least 6 characters" minlength="6" required
+                 aria-describedby="auth-hint">
+        </div>
+      </div>
+      <p id="auth-hint" class="hint">New here? Enter an email and password, then choose “Create account”.</p>
+      <div class="button-row">
+        <button id="sign-in" type="submit">Sign in</button>
+        <button id="register" type="button" class="secondary">Create account</button>
+        <button id="sign-out" type="button" class="secondary">Sign out</button>
+      </div>
+      <p id="account-status" class="status" role="status" aria-live="polite">Not signed in.</p>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="request-heading">
+    <h2 id="request-heading">Try an endpoint</h2>
+    <form id="request-form">
+      <div class="field">
+        <label for="action">Action</label>
+        <select id="action" name="action" aria-describedby="action-hint" required></select>
+      </div>
+
+      <p class="endpoint">
+        <span id="method" class="method">GET</span>
+        <code id="path">/api/products</code>
+      </p>
+      <p id="action-hint" class="hint" hidden></p>
+
+      <div id="id-wrap" class="field" hidden>
+        <label id="id-label" for="id">ID</label>
+        <input id="id" name="id" type="number" min="1" step="1" inputmode="numeric" placeholder="1">
+      </div>
+
+      <fieldset id="fields-wrap" class="fields-wrap" hidden>
+        <legend>Details</legend>
+        <div id="fields" class="fields"></div>
+      </fieldset>
+
+      <div class="button-row">
+        <button id="send" type="submit">Send request</button>
+        <button id="clear-response" type="button" class="secondary">Clear response</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="response-heading">
+    <h2 id="response-heading">Response</h2>
+    <pre id="response" tabindex="0" aria-live="polite" aria-atomic="true" aria-busy="false">Ready.</pre>
+  </section>
+</main>
+
+<footer class="muted">
+  <p>Your token is stored in this browser only.</p>
+</footer>
+
+<noscript><p>This page needs JavaScript to call the API.</p></noscript>
+
+<script>
+const TOKEN_KEY = 'ecommerce-token';
+const $ = id => document.getElementById(id);
+
+const fieldDefs = {
+  name: { label: 'Name', type: 'text', maxLength: 150 },
+  description: { label: 'Description', type: 'text' },
+  price: { label: 'Price', type: 'number', min: '0', step: '0.01' },
+  stock: { label: 'Stock', type: 'number', min: '0', step: '1' },
+  categoryId: { label: 'Category ID', type: 'number', min: '1', step: '1' },
+  brandId: { label: 'Brand ID', type: 'number', min: '1', step: '1' },
+  country: { label: 'Country', type: 'text', maxLength: 100 },
+  rating: { label: 'Rating (0–5)', type: 'number', min: '0', max: '5', step: '0.01' },
+  minPrice: { label: 'Minimum price', type: 'number', min: '0', step: '0.01' },
+  maxPrice: { label: 'Maximum price', type: 'number', min: '0', step: '0.01' },
+  minStock: { label: 'Minimum stock', type: 'number', min: '0', step: '1' },
+  maxStock: { label: 'Maximum stock', type: 'number', min: '0', step: '1' }
+};
+
+const actions = [
+  { group: 'Products', label: 'List products', method: 'GET', path: '/api/products' },
+  { group: 'Products', label: 'Add a product', method: 'POST', path: '/api/products', fields: ['name', 'description', 'price', 'stock', 'categoryId', 'brandId'], required: ['name', 'price'] },
+  { group: 'Products', label: 'Search products', method: 'POST', path: '/api/products/search', fields: ['minPrice', 'maxPrice', 'minStock', 'maxStock', 'categoryId', 'brandId'], hint: 'Leave every filter blank to match all products.' },
+  { group: 'Products', label: 'View a product', method: 'GET', path: '/api/products/{id}', idLabel: 'Product ID' },
+  { group: 'Products', label: 'Update a product', method: 'PATCH', path: '/api/products/{id}', idLabel: 'Product ID', fields: ['name', 'description', 'price', 'stock', 'categoryId', 'brandId'], hint: 'Only filled fields are sent.' },
+  { group: 'Products', label: 'Delete a product', method: 'DELETE', path: '/api/products/{id}', idLabel: 'Product ID' },
+  { group: 'Products', label: 'Set product category', method: 'PUT', path: '/api/products/{id}/category', idLabel: 'Product ID', fields: ['categoryId'], required: ['categoryId'] },
+  { group: 'Products', label: 'Remove product category', method: 'DELETE', path: '/api/products/{id}/category', idLabel: 'Product ID' },
+  { group: 'Products', label: 'Set product brand', method: 'PUT', path: '/api/products/{id}/brand', idLabel: 'Product ID', fields: ['brandId'], required: ['brandId'] },
+  { group: 'Products', label: 'Remove product brand', method: 'DELETE', path: '/api/products/{id}/brand', idLabel: 'Product ID' },
+  { group: 'Categories', label: 'List categories', method: 'GET', path: '/api/categories' },
+  { group: 'Categories', label: 'Add a category', method: 'POST', path: '/api/categories', fields: ['name'], required: ['name'] },
+  { group: 'Categories', label: 'View a category', method: 'GET', path: '/api/categories/{id}', idLabel: 'Category ID' },
+  { group: 'Categories', label: 'Delete a category', method: 'DELETE', path: '/api/categories/{id}', idLabel: 'Category ID' },
+  { group: 'Brands', label: 'List brands', method: 'GET', path: '/api/brands' },
+  { group: 'Brands', label: 'Add a brand', method: 'POST', path: '/api/brands', fields: ['name', 'country', 'rating', 'description'], required: ['name', 'country'] },
+  { group: 'Brands', label: 'View a brand', method: 'GET', path: '/api/brands/{id}', idLabel: 'Brand ID' },
+  { group: 'Brands', label: 'Update a brand', method: 'PATCH', path: '/api/brands/{id}', idLabel: 'Brand ID', fields: ['name', 'country', 'rating', 'description'], hint: 'Only filled fields are sent.' },
+  { group: 'Brands', label: 'Delete a brand', method: 'DELETE', path: '/api/brands/{id}', idLabel: 'Brand ID' },
+  { group: 'Account', label: 'Show current user', method: 'GET', path: '/api/users/me' }
+];
+
+function fillActions() {
+  const select = $('action');
+  let group = '';
+  let optgroup = null;
+
+  actions.forEach((action, index) => {
+    if (action.group !== group) {
+      group = action.group;
+      optgroup = document.createElement('optgroup');
+      optgroup.label = group;
+      select.append(optgroup);
+    }
+
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = action.label;
+    option.title = action.method + ' ' + action.path;
+    optgroup.append(option);
+  });
+}
+
+function selectedAction() {
+  const value = $('action').value;
+  return value === '' ? null : actions[Number(value)];
+}
+
+function updatePreview() {
+  const action = selectedAction();
+  if (!action) return;
+
+  $('method').textContent = action.method;
+
+  let path = action.path;
+  if (path.includes('{id}')) {
+    const id = $('id').value.trim();
+    path = path.replace('{id}', id || '{id}');
+  }
+  $('path').textContent = path;
+}
+
+function renderFields(action) {
+  const wrap = $('fields-wrap');
+  const container = $('fields');
+  const hint = $('action-hint');
+
+  container.replaceChildren();
+
+  if (action.hint) {
+    hint.textContent = action.hint;
+    hint.hidden = false;
+  } else {
+    hint.textContent = '';
+    hint.hidden = true;
+  }
+
+  if (!action.fields) {
+    wrap.hidden = true;
+    return;
+  }
+
+  wrap.hidden = false;
+
+  for (const key of action.fields) {
+    const def = fieldDefs[key];
+    const field = document.createElement('div');
+    field.className = 'field';
+
+    const label = document.createElement('label');
+    label.htmlFor = 'field-' + key;
+    label.textContent = def.label;
+
+    const input = document.createElement('input');
+    input.id = 'field-' + key;
+    input.name = key;
+    input.type = def.type;
+    if (def.min !== undefined) input.min = def.min;
+    if (def.max !== undefined) input.max = def.max;
+    if (def.step !== undefined) input.step = def.step;
+    if (def.maxLength !== undefined) input.maxLength = def.maxLength;
+    if (def.type === 'number') input.inputMode = 'decimal';
+    input.required = Boolean(action.required && action.required.includes(key));
+    if (action.hint) input.setAttribute('aria-describedby', 'action-hint');
+
+    field.append(label, input);
+    container.append(field);
+  }
+}
+
+function updateAction() {
+  const action = selectedAction();
+  if (!action) return;
+
+  const needsId = Boolean(action.idLabel);
+  $('id-wrap').hidden = !needsId;
+  $('id').required = needsId;
+  $('id-label').textContent = action.idLabel || 'ID';
+  $('id').value = '';
+
+  renderFields(action);
+  updatePreview();
+}
+
+function buildBody(action) {
+  if (!action.fields) return undefined;
+
+  const body = {};
+  for (const key of action.fields) {
+    const input = $('field-' + key);
+    if (!input) continue;
+
+    const raw = input.value.trim();
+    if (raw === '') continue;
+
+    body[key] = fieldDefs[key].type === 'number' ? Number(raw) : raw;
+  }
+
+  return JSON.stringify(body);
+}
+
+async function request(method, path, body) {
+  const headers = {};
+  const token = localStorage.getItem(TOKEN_KEY);
+
+  if (token && !path.startsWith('/api/auth/')) {
+    headers.Authorization = 'Bearer ' + token;
+  }
+
+  const options = { method, headers };
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json';
+    options.body = body;
+  }
+
+  const response = await fetch(path, options);
+  const text = await response.text();
+
+  let data = text;
+  try { data = text ? JSON.parse(text) : null; } catch (_) {}
+
+  if (data && data.token) {
+    localStorage.setItem(TOKEN_KEY, data.token);
+  }
+
+  return { status: response.status, statusText: response.statusText, data };
+}
+
+function show(result) {
+  const body = result.data == null
+    ? ''
+    : typeof result.data === 'string'
+      ? result.data
+      : JSON.stringify(result.data, null, 2);
+
+  const status = result.statusText
+    ? result.status + ' ' + result.statusText
+    : String(result.status);
+
+  $('response').textContent = status + (body ? '\n\n' + body : '');
+}
+
+function setBusy(busy) {
+  for (const button of document.querySelectorAll('button')) {
+    button.disabled = busy;
+  }
+  $('send').textContent = busy ? 'Sending…' : 'Send request';
+  $('response').setAttribute('aria-busy', String(busy));
+}
+
+async function refreshUser() {
+  const status = $('account-status');
+  const token = localStorage.getItem(TOKEN_KEY);
+
+  if (!token) {
+    status.textContent = 'Not signed in.';
+    return;
+  }
+
+  try {
+    const result = await request('GET', '/api/users/me');
+
+    if (result.status === 200 && result.data && result.data.email) {
+      status.textContent = 'Signed in as ' + result.data.email + ' (' + result.data.role + ').';
+    } else if (result.status === 401) {
+      localStorage.removeItem(TOKEN_KEY);
+      status.textContent = 'Session expired. Sign in again.';
+    } else {
+      status.textContent = 'Signed in.';
+    }
+  } catch (_) {
+    status.textContent = 'Signed in.';
+  }
+}
+
+async function run(method, path, body) {
+  setBusy(true);
+  $('response').textContent = 'Loading…';
+
+  try {
+    const result = await request(method, path, body);
+    show(result);
+
+    if (result.data && result.data.token) {
+      await refreshUser();
+    }
+
+    if (result.status === 401 && !path.startsWith('/api/auth/')) {
+      localStorage.removeItem(TOKEN_KEY);
+      $('account-status').textContent = 'Session expired. Sign in again.';
+    }
+  } catch (_) {
+    $('response').textContent = 'Could not reach the API. Is the server running?';
+  } finally {
+    setBusy(false);
+  }
+}
+
+async function authenticate(kind) {
+  const body = JSON.stringify({
+    email: $('email').value.trim(),
+    password: $('password').value
+  });
+  await run('POST', '/api/auth/' + kind, body);
+}
+
+$('auth-form').addEventListener('submit', event => {
+  event.preventDefault();
+  authenticate('login');
+});
+
+$('register').addEventListener('click', () => {
+  if (!$('auth-form').reportValidity()) return;
+  authenticate('register');
+});
+
+$('sign-out').addEventListener('click', () => {
+  localStorage.removeItem(TOKEN_KEY);
+  $('account-status').textContent = 'Not signed in.';
+  $('response').textContent = 'Signed out.';
+});
+
+$('action').addEventListener('change', updateAction);
+$('id').addEventListener('input', updatePreview);
+
+$('request-form').addEventListener('submit', event => {
+  event.preventDefault();
+  const action = selectedAction();
+  if (!action) return;
+
+  let path = action.path;
+  if (path.includes('{id}')) {
+    const id = $('id').value.trim();
+    if (!id) {
+      $('id').focus();
+      return;
+    }
+    path = path.replace('{id}', encodeURIComponent(id));
+  }
+
+  run(action.method, path, buildBody(action));
+});
+
+$('clear-response').addEventListener('click', () => {
+  $('response').textContent = 'Ready.';
+});
+
+fillActions();
+updateAction();
+refreshUser();
+</script>
+</body>
+</html>

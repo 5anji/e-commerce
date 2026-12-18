@@ -138,8 +138,9 @@ On Windows:
 .\mvnw.cmd spring-boot:run
 ```
 
-The API is available at `http://localhost:8080`. The OpenAPI description is in
-[`openapi.yaml`](openapi.yaml).
+The API is available at `http://localhost:8080`. A small page for calling every
+endpoint is the home page at `http://localhost:8080/`. The OpenAPI description
+is in [`openapi.yaml`](openapi.yaml).
 
 ## Tests
 
